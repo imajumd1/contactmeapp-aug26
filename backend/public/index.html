@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Contact Form - Test Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #48cc6c 0%, #f9d71c 50%, #27ae60 100%);
+            min-height: 100vh;
+            color: #2c3e50;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        .status {
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid #27ae60;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95rem;
+        }
+        
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #27ae60;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+        
+        /* Rich Text Editor Styles */
+        .rich-text-editor {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        
+        .rich-text-editor:focus-within {
+            border-color: #27ae60;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+        }
+        
+        .editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            background: rgba(249, 215, 28, 0.1);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .editor-button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .editor-button:hover {
+            background: #2ecc71;
+            transform: translateY(-1px);
+        }
+        
+        .editor-button.active {
+            background: #f9d71c;
+            color: #2c3e50;
+        }
+        
+        .font-size-selector {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+        
+        .editor-content {
+            min-height: 120px;
+            padding: 16px;
+            font-family: inherit;
+            font-size: 1rem;
+            line-height: 1.6;
+            outline: none;
+        }
+        
+        .editor-content:empty:before {
+            content: "Enter your message here...";
+            color: #a0aec0;
+        }
+        
+        /* File Upload Styles */
+        .file-upload-area {
+            border: 2px dashed #27ae60;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            background: rgba(39, 174, 96, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        
+        .file-upload-area:hover {
+            border-color: #2ecc71;
+            background: rgba(39, 174, 96, 0.1);
+        }
+        
+        .file-upload-area.drag-over {
+            border-color: #f9d71c;
+            background: rgba(249, 215, 28, 0.1);
+        }
+        
+        .file-upload-input {
+            display: none;
+        }
+        
+        .file-upload-icon {
+            font-size: 2rem;
+            color: #27ae60;
+            margin-bottom: 8px;
+        }
+        
+        .file-upload-text {
+            color: #2c3e50;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .file-upload-hint {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+        
+        .uploaded-files {
+            margin-top: 12px;
+        }
+        
+        .uploaded-file {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid #27ae60;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        
+        .file-size {
+            color: #718096;
+            font-size: 0.875rem;
+        }
+        
+        .remove-file {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .remove-file:hover {
+            background: #c53030;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            margin-top: 8px;
+            width: 100%;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(39, 174, 96, 0.4);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+        }
+        
+        .success {
+            background: rgba(39, 174, 96, 0.1);
+            border: 1px solid #27ae60;
+            color: #2e7d32;
+        }
+        
+        .error {
+            background: rgba(229, 62, 62, 0.1);
+            border: 1px solid #e53e3e;
+            color: #c62828;
+        }
+        
+        .endpoints {
+            background: rgba(249, 215, 28, 0.1);
+            border: 1px solid #f9d71c;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .endpoints h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        .endpoint {
+            font-family: monospace;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 6px;
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .test-btn {
+            background: #f9d71c;
+            color: #2c3e50;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .test-btn:hover {
+            background: #f1c40f;
+            transform: translateY(-1px);
+        }
+        
+        /* Popup Notification */
+        .notification-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .notification {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.4s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .notification-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .notification-message {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .notification-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Enhanced Contact Form</h1>
+        
+        <div class="status">
+            <strong>✅ Server Status:</strong> Running on http://localhost:3001<br>
+            <strong>📧 Email Service:</strong> Gmail configured with app password<br>
+            <strong>🔗 Admin Email:</strong> imajumd1@gmail.com<br>
+            <strong>🎯 Features:</strong> Rich Text Editor + File Upload + Professional Design
+        </div>
+
+        <div class="endpoints">
+            <h3>🔗 Available API Endpoints:</h3>
+            <div class="endpoint">GET /health - Health check</div>
+            <div class="endpoint">POST /api/contact - Submit contact form with files</div>
+            <div class="endpoint">POST /api/test-email - Test email functionality</div>
+        </div>
+
+        <h2>📝 Enhanced Contact Form</h2>
+        <form id="contactForm" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="name">Name (Optional):</label>
+                <input type="text" id="name" name="name" placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email *:</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your email address">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone (Optional):</label>
+                <input type="tel" id="phone" name="phone" placeholder="Enter your phone number">
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Message *:</label>
+                <div class="rich-text-editor">
+                    <div class="editor-toolbar">
+                        <button type="button" class="editor-button" onclick="formatText('bold')" title="Bold">
+                            <strong>B</strong>
+                        </button>
+                        <button type="button" class="editor-button" onclick="formatText('italic')" title="Italic">
+                            <em>I</em>
+                        </button>
+                        <button type="button" class="editor-button" onclick="formatText('underline')" title="Underline">
+                            <u>U</u>
+                        </button>
+                        <select class="font-size-selector" onchange="changeFontSize(this.value)" title="Font Size">
+                            <option value="12">12px</option>
+                            <option value="14">14px</option>
+                            <option value="16" selected>16px</option>
+                            <option value="18">18px</option>
+                            <option value="20">20px</option>
+                            <option value="24">24px</option>
+                            <option value="28">28px</option>
+                            <option value="32">32px</option>
+                        </select>
+                        <button type="button" class="editor-button" onclick="formatText('justifyLeft')" title="Align Left">⬅</button>
+                        <button type="button" class="editor-button" onclick="formatText('justifyCenter')" title="Center">⬌</button>
+                        <button type="button" class="editor-button" onclick="formatText('justifyRight')" title="Align Right">➡</button>
+                        <button type="button" class="editor-button" onclick="formatText('insertUnorderedList')" title="Bullet List">• List</button>
+                        <button type="button" class="editor-button" onclick="formatText('insertOrderedList')" title="Numbered List">1. List</button>
+                    </div>
+                    <div class="editor-content" contenteditable="true" id="messageEditor"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Attachments (Optional):</label>
+                <div class="file-upload-area" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" class="file-upload-input" multiple accept="image/jpeg,image/png" onchange="handleFileSelect(event)">
+                    <div class="file-upload-icon">📎</div>
+                    <div class="file-upload-text">Click to upload or drag and drop files</div>
+                    <div class="file-upload-hint">JPEG and PNG files only (max 5MB each)</div>
+                </div>
+                <div id="uploadedFiles" class="uploaded-files"></div>
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submitBtn">Send Message</button>
+        </form>
+
+        <div id="result"></div>
+
+        <div class="test-buttons">
+            <button class="test-btn" onclick="testHealth()">🔍 Test Server Health</button>
+            <button class="test-btn" onclick="testEmail()">📧 Test Email Service</button>
+            <button class="test-btn" onclick="fillSampleData()">📝 Fill Sample Data</button>
+        </div>
+    </div>
+
+    <script>
+        let selectedFiles = [];
+        
+        // Rich Text Editor Functions
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('messageEditor').focus();
+            updateActiveButtons();
+        }
+        
+        function changeFontSize(size) {
+            document.execCommand('fontSize', false, '7');
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                const span = document.createElement('span');
+                span.style.fontSize = size + 'px';
+                try {
+                    range.surroundContents(span);
+                } catch (e) {
+                    document.getElementById('messageEditor').style.fontSize = size + 'px';
+                }
+            }
+        }
+        
+        function updateActiveButtons() {
+            const buttons = document.querySelectorAll('.editor-button');
+            buttons.forEach(button => {
+                const command = button.getAttribute('onclick').match(/'([^']+)'/)[1];
+                if (document.queryCommandState(command)) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+        }
+        
+        // File Upload Functions
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            addFiles(files);
+        }
+        
+        function addFiles(files) {
+            files.forEach(file => {
+                if (file.type === 'image/jpeg' || file.type === 'image/png') {
+                    if (file.size <= 5 * 1024 * 1024) { // 5MB limit
+                        selectedFiles.push(file);
+                    } else {
+                        alert(`File ${file.name} is too large. Maximum size is 5MB.`);
+                    }
+                } else {
+                    alert(`File ${file.name} is not supported. Only JPEG and PNG files are allowed.`);
+                }
+            });
+            displayUploadedFiles();
+        }
+        
+        function displayUploadedFiles() {
+            const container = document.getElementById('uploadedFiles');
+            container.innerHTML = '';
+            
+            selectedFiles.forEach((file, index) => {
+                const fileDiv = document.createElement('div');
+                fileDiv.className = 'uploaded-file';
+                fileDiv.innerHTML = `
+                    <div class="file-info">
+                        <span style="color: #27ae60; font-size: 1.2rem;">🖼️</span>
+                        <div>
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-file" onclick="removeFile(${index})">Remove</button>
+                `;
+                container.appendChild(fileDiv);
+            });
+        }
+        
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            displayUploadedFiles();
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Drag and Drop
+        const uploadArea = document.querySelector('.file-upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files);
+            addFiles(files);
+        });
+        
+        // Form Submission
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const messageContent = document.getElementById('messageEditor').innerHTML;
+            if (!messageContent.trim() || messageContent.trim() === '<br>') {
+                alert('Please enter a message');
+                return;
+            }
+            
+            const submitData = new FormData();
+            submitData.append('name', document.getElementById('name').value);
+            submitData.append('email', document.getElementById('email').value);
+            submitData.append('phone', document.getElementById('phone').value);
+            submitData.append('message', messageContent);
+            
+            // Add files
+            selectedFiles.forEach((file, index) => {
+                submitData.append(`file${index}`, file);
+            });
+            
+            const resultDiv = document.getElementById('result');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            resultDiv.innerHTML = '<p>Sending your message...</p>';
+            
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    body: submitData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('Thank you for your message. We will contact with you within 24 hrs.');
+                    
+                    // Reset form
+                    document.getElementById('contactForm').reset();
+                    document.getElementById('messageEditor').innerHTML = '';
+                    selectedFiles = [];
+                    displayUploadedFiles();
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>✅ Success!</strong><br>
+                            ${result.message}<br>
+                            <small>Admin email: ${result.emailsSent.admin ? '✅ Sent' : '❌ Failed'}</small><br>
+                            <small>User email: ${result.emailsSent.user ? '✅ Sent' : '❌ Failed'}</small><br>
+                            <small>Files uploaded: ${result.filesUploaded || 0}</small>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <strong>❌ Error:</strong><br>
+                            ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ Network Error:</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
+            }
+        });
+        
+        // Notification Popup
+        function showNotification(message) {
+            const overlay = document.createElement('div');
+            overlay.className = 'notification-overlay';
+            overlay.innerHTML = `
+                <div class="notification">
+                    <button class="notification-close" onclick="this.parentElement.parentElement.remove()">×</button>
+                    <div class="notification-icon">✓</div>
+                    <div class="notification-message">${message}</div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (overlay.parentElement) {
+                    overlay.remove();
+                }
+            }, 5000);
+        }
+        
+        // Test Functions
+        async function testHealth() {
+            try {
+                const response = await fetch('/health');
+                const result = await response.json();
+                alert('✅ Server Health: ' + result.message);
+            } catch (error) {
+                alert('❌ Health Check Failed: ' + error.message);
+            }
+        }
+        
+        async function testEmail() {
+            try {
+                const response = await fetch('/api/test-email', { method: 'POST' });
+                const result = await response.json();
+                alert(result.success ? '✅ Test emails sent successfully!' : '❌ Test failed: ' + result.error);
+            } catch (error) {
+                alert('❌ Test Failed: ' + error.message);
+            }
+        }
+        
+        function fillSampleData() {
+            document.getElementById('name').value = 'John Doe';
+            document.getElementById('email').value = 'john.doe@example.com';
+            document.getElementById('phone').value = '+1-555-123-4567';
+            document.getElementById('messageEditor').innerHTML = '<p><strong>Bold text</strong> and <em>italic text</em> with <u>underline</u>.</p><p>This is a <span style="font-size: 20px;">larger font size</span> example.</p><ul><li>Bullet point 1</li><li>Bullet point 2</li></ul>';
+        }
+        
+        // Initialize editor
+        document.getElementById('messageEditor').addEventListener('keyup', updateActiveButtons);
+        document.getElementById('messageEditor').addEventListener('mouseup', updateActiveButtons);
+    </script>
+</body>
+</html>
+                message: document.getElementById('message').value
+            };
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Sending...</p>';
+            
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <strong>✅ Success!</strong><br>
+                            ${result.message}<br>
+                            <small>Admin email: ${result.emailsSent.admin ? '✅ Sent' : '❌ Failed'}</small><br>
+                            <small>User email: ${result.emailsSent.user ? '✅ Sent' : '❌ Failed'}</small>
+                        </div>
+                    `;
+                    document.getElementById('contactForm').reset();
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <strong>❌ Error:</strong><br>
+                            ${result.error}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <strong>❌ Network Error:</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        });
+        
+        async function testHealth() {
+            try {
+                const response = await fetch('/health');
+                const result = await response.json();
+                alert('✅ Server Health: ' + result.message);
+            } catch (error) {
+                alert('❌ Health Check Failed: ' + error.message);
+            }
+        }
+        
+        async function testEmail() {
+            try {
+                const response = await fetch('/api/test-email', { method: 'POST' });
+                const result = await response.json();
+                alert(result.success ? '✅ Test emails sent successfully!' : '❌ Test failed: ' + result.error);
+            } catch (error) {
+                alert('❌ Test Failed: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
